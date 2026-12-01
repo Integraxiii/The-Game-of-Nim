@@ -19,6 +19,10 @@ const COMPUTER_MATCH_DELAY := 0.36
 const COMPUTER_DUCK_DELAY := 0.22
 const FIXED_NIM_PILES: Array[int] = [3, 5, 7]
 const COUNT_CHOICES := 3
+const PLAYER_ONE_COLOR := Color("#c33c45")
+const PLAYER_TWO_COLOR := Color("#2364cf")
+const PLAYER_ONE_TINT := Color("#fff0f1")
+const PLAYER_TWO_TINT := Color("#eaf3ff")
 
 enum GameMode { NONE, NIM, COUNTING }
 enum Phase { WAITING, PLAYER, COMPUTER, GAME_OVER }
@@ -77,7 +81,7 @@ class DuckToken:
         var body := Color("#f5ca45")
         var body_dark := Color("#dea92f")
         var beak := Color("#ef842d")
-        var accent := Color("#9e3d35") if owner_id == 1 else Color("#397ca0")
+        var accent := Color("#c33c45") if owner_id == 1 else Color("#2364cf")
 
         draw_circle(Vector2(21, 21), 11.5, body)
         draw_circle(Vector2(31, 12), 8.2, body)
@@ -118,6 +122,7 @@ var selected_row := -1
 var removed_this_turn := 0
 var nim_rows_box: VBoxContainer
 var nim_status_label: Label
+var nim_turn_panel: PanelContainer
 var nim_substatus_label: Label
 var nim_remaining_label: Label
 var nim_setup_label: Label
@@ -131,6 +136,7 @@ var count_current := 0
 var count_turns: Array[Dictionary] = []
 var duck_owners: Array[int] = []
 var count_status_label: Label
+var count_turn_panel: PanelContainer
 var count_substatus_label: Label
 var count_total_label: Label
 var count_progress_label: Label
@@ -576,13 +582,16 @@ func _build_nim_game_screen() -> void:
     var top := VBoxContainer.new()
     top.custom_minimum_size.y = 40
     board_v.add_child(top)
+    nim_turn_panel = PanelContainer.new()
+    nim_turn_panel.custom_minimum_size.y = 88
+    top.add_child(nim_turn_panel)
     var status_box := VBoxContainer.new()
-    status_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    top.add_child(status_box)
+    status_box.alignment = BoxContainer.ALIGNMENT_CENTER
+    nim_turn_panel.add_child(status_box)
     nim_status_label = Label.new()
     nim_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     nim_status_label.add_theme_color_override("font_color", INK)
-    nim_status_label.add_theme_font_size_override("font_size", 23)
+    nim_status_label.add_theme_font_size_override("font_size", 30 if not versus_computer else 23)
     status_box.add_child(nim_status_label)
     nim_substatus_label = Label.new()
     nim_substatus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -676,7 +685,10 @@ func _render_nim_rows() -> void:
         var card := PanelContainer.new()
         card.custom_minimum_size.y = 126
         var active := selected_row == row_index and phase == Phase.PLAYER
-        card.add_theme_stylebox_override("panel", _style(Color("#e0f0ff") if active else PAPER_2, 14, 2, BLUE if active else Color("#cadcf1")))
+        var row_accent := _player_color(current_player) if not versus_computer else BLUE
+        var row_tint := _player_tint(current_player) if not versus_computer else Color("#e0f0ff")
+        var idle_tint := Color("#f6f8fc") if not versus_computer else PAPER_2
+        card.add_theme_stylebox_override("panel", _style(row_tint if active else idle_tint, 14, 3 if active else 2, row_accent if active else Color("#cadcf1")))
         nim_rows_box.add_child(card)
         var row := HBoxContainer.new()
         row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -799,7 +811,7 @@ func _update_nim_ui() -> void:
     nim_setup_label.text = " / ".join(PackedStringArray(parts))
 
     if phase == Phase.WAITING:
-        nim_status_label.text = "ROUND READY"
+        nim_status_label.text = "ROUND READY" if versus_computer else "PLAYER %d GOES FIRST" % current_player
         nim_substatus_label.text = "Press START ROUND in the popup."
         nim_message_label.text = "Board locked until the round starts."
     elif phase == Phase.COMPUTER:
@@ -814,6 +826,9 @@ func _update_nim_ui() -> void:
             nim_substatus_label.text = "Keep picking row %d or end turn." % (selected_row + 1)
             nim_message_label.text = "%d removed this turn." % removed_this_turn
 
+    _apply_turn_banner(nim_turn_panel, nim_status_label)
+    if not versus_computer:
+        _apply_player_button(nim_action_button, current_player)
     nim_action_button.disabled = phase != Phase.PLAYER or removed_this_turn == 0
     nim_undo_button.disabled = phase != Phase.PLAYER or removed_this_turn == 0
 
@@ -860,14 +875,19 @@ func _build_count_game_screen() -> void:
     var top := VBoxContainer.new()
     top.custom_minimum_size.y = 44
     board_v.add_child(top)
+    count_turn_panel = PanelContainer.new()
+    count_turn_panel.custom_minimum_size.y = 88
+    top.add_child(count_turn_panel)
     var status_box := VBoxContainer.new()
-    status_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    top.add_child(status_box)
+    status_box.alignment = BoxContainer.ALIGNMENT_CENTER
+    count_turn_panel.add_child(status_box)
     count_status_label = Label.new()
+    count_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     count_status_label.add_theme_color_override("font_color", INK)
-    count_status_label.add_theme_font_size_override("font_size", 23)
+    count_status_label.add_theme_font_size_override("font_size", 30 if not versus_computer else 23)
     status_box.add_child(count_status_label)
     count_substatus_label = Label.new()
+    count_substatus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     count_substatus_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     count_substatus_label.add_theme_color_override("font_color", MUTED)
     count_substatus_label.add_theme_font_size_override("font_size", 15)
@@ -987,7 +1007,7 @@ func _build_count_game_screen() -> void:
     flock_title.add_theme_font_size_override("font_size", 19)
     flock_header.add_child(flock_title)
     var legend := Label.new()
-    legend.text = "Red: P1 / You     Blue: P2 / Computer"
+    legend.text = "Red: You     Blue: Computer" if versus_computer else "Red: Player 1     Blue: Player 2"
     legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     legend.add_theme_color_override("font_color", MUTED)
     legend.add_theme_font_size_override("font_size", 15)
@@ -1116,7 +1136,7 @@ func _update_count_ui() -> void:
     count_progress_label.text = "%d / %d ducks" % [count_current, count_target]
 
     if phase == Phase.WAITING:
-        count_status_label.text = "ROUND READY"
+        count_status_label.text = "ROUND READY" if versus_computer else "PLAYER %d GOES FIRST" % current_player
         count_substatus_label.text = "Press START ROUND in the popup."
         count_message_label.text = "The flock is waiting."
     elif phase == Phase.COMPUTER:
@@ -1147,9 +1167,14 @@ func _update_count_ui() -> void:
             recent.append("%s +%d" % [_actor_name(int(turn["player"])), int(turn["amount"])])
         count_history_label.text = "   |   ".join(PackedStringArray(recent))
 
+    _apply_turn_banner(count_turn_panel, count_status_label)
+    if not versus_computer:
+        count_total_label.add_theme_color_override("font_color", _player_color(current_player))
     var remaining := count_target - count_current
     for index in range(count_choice_buttons.size()):
         var amount := index + 1
+        if not versus_computer:
+            _apply_player_button(count_choice_buttons[index], current_player)
         count_choice_buttons[index].disabled = phase != Phase.PLAYER or amount > remaining
 
 # -----------------------------------------------------------------------------
@@ -1298,7 +1323,14 @@ func _show_result_overlay(winner: int, explanation: String) -> void:
     panel.custom_minimum_size = Vector2(460, 300)
     center.add_child(panel)
     var human_win := not versus_computer or winner == 1
-    panel.add_theme_stylebox_override("panel", _style(Color("#f0fdf4") if human_win else Color("#fff1f2"), 18, 4, Color("#22c55e") if human_win else Color("#ef4444")))
+    var result_color := Color("#15803d") if human_win else Color("#dc2626")
+    var result_tint := Color("#f0fdf4") if human_win else Color("#fff1f2")
+    var result_border := Color("#22c55e") if human_win else Color("#ef4444")
+    if not versus_computer:
+        result_color = _player_color(winner)
+        result_tint = _player_tint(winner)
+        result_border = result_color
+    panel.add_theme_stylebox_override("panel", _style(result_tint, 18, 4, result_border))
     var margin := MarginContainer.new()
     margin.add_theme_constant_override("margin_left", 34)
     margin.add_theme_constant_override("margin_right", 34)
@@ -1316,8 +1348,8 @@ func _show_result_overlay(winner: int, explanation: String) -> void:
     else:
         title.text = "PLAYER %d WINS!" % winner
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_color_override("font_color", Color("#15803d") if human_win else Color("#dc2626"))
-    title.add_theme_font_size_override("font_size", 62 if versus_computer else 34)
+    title.add_theme_color_override("font_color", result_color)
+    title.add_theme_font_size_override("font_size", 62 if versus_computer else 40)
     var bold_font := FontVariation.new()
     bold_font.base_font = title.get_theme_font("font")
     bold_font.variation_embolden = 0.65
@@ -1368,6 +1400,29 @@ func _return_to_current_setup() -> void:
 # -----------------------------------------------------------------------------
 # Helpers
 # -----------------------------------------------------------------------------
+
+func _player_color(player: int) -> Color:
+    return PLAYER_ONE_COLOR if player == 1 else PLAYER_TWO_COLOR
+
+func _player_tint(player: int) -> Color:
+    return PLAYER_ONE_TINT if player == 1 else PLAYER_TWO_TINT
+
+func _apply_turn_banner(panel: PanelContainer, label: Label) -> void:
+    if versus_computer:
+        panel.add_theme_stylebox_override("panel", _style(PAPER_2, 12, 1, Color("#cadcf1")))
+        label.add_theme_color_override("font_color", INK)
+        return
+    var accent := _player_color(current_player)
+    panel.add_theme_stylebox_override("panel", _style(_player_tint(current_player), 14, 3, accent))
+    label.add_theme_color_override("font_color", accent)
+
+func _apply_player_button(button: Button, player: int) -> void:
+    var accent := _player_color(player)
+    button.add_theme_stylebox_override("normal", _style(accent, 9, 1, accent))
+    button.add_theme_stylebox_override("hover", _style(accent.lightened(0.10), 9, 1, accent))
+    button.add_theme_stylebox_override("pressed", _style(accent.darkened(0.14), 9, 1, accent))
+    button.add_theme_stylebox_override("disabled", _style(_player_tint(player), 9, 1, accent.lightened(0.55)))
+    button.add_theme_color_override("font_disabled_color", accent.darkened(0.12))
 
 func _actor_name(player: int) -> String:
     if versus_computer:
