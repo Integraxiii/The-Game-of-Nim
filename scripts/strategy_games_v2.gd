@@ -4,17 +4,17 @@ extends Control
 # Normal-play Matchstick Nim + a duck counting strategy game.
 # Counting is permanently fixed to +1, +2, or +3 ducks per turn.
 
-const TABLE := Color("#241813")
-const PAPER := Color("#f3ead6")
-const PAPER_2 := Color("#e8dcc3")
-const INK := Color("#29231f")
-const MUTED := Color("#74685d")
-const RED := Color("#8f3029")
-const RED_DARK := Color("#68211d")
-const GREEN := Color("#486f52")
-const BLUE := Color("#386f91")
-const GREEN_LIGHT := Color("#86c995")
-const LOSE_RED := Color("#e37a70")
+const TABLE := Color("#eaf4ff")
+const PAPER := Color("#ffffff")
+const PAPER_2 := Color("#e9f1ff")
+const INK := Color("#173152")
+const MUTED := Color("#526780")
+const RED := Color("#2364cf")
+const RED_DARK := Color("#194ca4")
+const GREEN := Color("#16816a")
+const BLUE := Color("#367cc9")
+const GREEN_LIGHT := Color("#16816a")
+const LOSE_RED := Color("#c34353")
 const COMPUTER_MATCH_DELAY := 0.36
 const COMPUTER_DUCK_DELAY := 0.22
 const FIXED_NIM_PILES: Array[int] = [3, 5, 7]
@@ -29,7 +29,7 @@ class MatchstickButton:
 
     func _init() -> void:
         flat = true
-        custom_minimum_size = Vector2(34, 66)
+        custom_minimum_size = Vector2(42, 88)
         focus_mode = Control.FOCUS_NONE
         mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
         add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -40,10 +40,10 @@ class MatchstickButton:
         var shaft_top := 19.0
         var shaft_height := maxf(30.0, size.y - 24.0)
         draw_rect(Rect2(cx - 2.0, shaft_top + 2.0, 6.0, shaft_height), Color(0.16, 0.10, 0.06, 0.14 * opacity), true)
-        draw_rect(Rect2(cx - 3.0, shaft_top, 6.0, shaft_height), Color(0.69, 0.50, 0.27, opacity), true)
-        draw_rect(Rect2(cx - 1.2, shaft_top, 2.4, shaft_height), Color(0.91, 0.75, 0.46, opacity), true)
-        draw_circle(Vector2(cx, 13.0), 7.0, Color(0.40, 0.11, 0.09, opacity))
-        draw_circle(Vector2(cx - 0.8, 12.2), 5.3, Color(0.58, 0.18, 0.15, opacity))
+        draw_rect(Rect2(cx - 3.0, shaft_top, 6.0, shaft_height), Color(0.94, 0.64, 0.24, opacity), true)
+        draw_rect(Rect2(cx - 1.2, shaft_top, 2.4, shaft_height), Color(1.0, 0.84, 0.46, opacity), true)
+        draw_circle(Vector2(cx, 13.0), 7.0, Color(0.78, 0.22, 0.27, opacity))
+        draw_circle(Vector2(cx - 0.8, 12.2), 5.3, Color(0.98, 0.36, 0.40, opacity))
         if not disabled and is_hovered():
             draw_arc(Vector2(cx, 13.0), 10.0, 0.0, TAU, 24, Color(0.55, 0.19, 0.16, 0.75), 2.0)
 
@@ -228,8 +228,8 @@ func _show_main_menu() -> void:
 
     var outer := MarginContainer.new()
     outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    outer.add_theme_constant_override("margin_left", 80)
-    outer.add_theme_constant_override("margin_right", 80)
+    outer.add_theme_constant_override("margin_left", 24)
+    outer.add_theme_constant_override("margin_right", 24)
     outer.add_theme_constant_override("margin_top", 42)
     outer.add_theme_constant_override("margin_bottom", 42)
     screen_host.add_child(outer)
@@ -242,28 +242,28 @@ func _show_main_menu() -> void:
     var eyebrow := Label.new()
     eyebrow.text = "MATH SOCIETY"
     eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    eyebrow.add_theme_color_override("font_color", Color("#cfbea9"))
-    eyebrow.add_theme_font_size_override("font_size", 16)
+    eyebrow.add_theme_color_override("font_color", Color("#526780"))
+    eyebrow.add_theme_font_size_override("font_size", 20)
     main.add_child(eyebrow)
 
     var title := Label.new()
     title.text = "STRATEGY GAMES"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_color_override("font_color", PAPER)
-    title.add_theme_font_size_override("font_size", 46)
+    title.add_theme_color_override("font_color", INK)
+    title.add_theme_font_size_override("font_size", 36)
     main.add_child(title)
 
     var subtitle := Label.new()
-    subtitle.text = "Choose a game, set up the round, and look for the winning pattern."
+    subtitle.text = "Find the winning pattern."
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.add_theme_color_override("font_color", Color("#cfbea9"))
-    subtitle.add_theme_font_size_override("font_size", 15)
+    subtitle.add_theme_color_override("font_color", Color("#526780"))
+    subtitle.add_theme_font_size_override("font_size", 19)
     main.add_child(subtitle)
 
-    var cards := HBoxContainer.new()
+    var cards := VBoxContainer.new()
     cards.alignment = BoxContainer.ALIGNMENT_CENTER
     cards.add_theme_constant_override("separation", 24)
-    cards.custom_minimum_size.y = 310
+    cards.custom_minimum_size.y = 520
     main.add_child(cards)
 
     cards.add_child(_make_game_card(
@@ -281,8 +281,8 @@ func _show_main_menu() -> void:
 
 func _make_game_card(title_text: String, body_text: String, button_text: String, callback: Callable) -> PanelContainer:
     var card := PanelContainer.new()
-    card.custom_minimum_size = Vector2(470, 270)
-    card.add_theme_stylebox_override("panel", _style(PAPER, 16, 2, Color("#c6b594")))
+    card.custom_minimum_size = Vector2(0, 245)
+    card.add_theme_stylebox_override("panel", _style(PAPER, 16, 2, Color("#cadcf1")))
 
     var margin := MarginContainer.new()
     margin.add_theme_constant_override("margin_left", 30)
@@ -298,6 +298,7 @@ func _make_game_card(title_text: String, body_text: String, button_text: String,
 
     var title := Label.new()
     title.text = title_text
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_color_override("font_color", INK)
     title.add_theme_font_size_override("font_size", 28)
@@ -310,7 +311,7 @@ func _make_game_card(title_text: String, body_text: String, button_text: String,
     body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     body.size_flags_vertical = Control.SIZE_EXPAND_FILL
     body.add_theme_color_override("font_color", MUTED)
-    body.add_theme_font_size_override("font_size", 15)
+    body.add_theme_font_size_override("font_size", 19)
     box.add_child(body)
 
     var choose := _make_button(button_text, true)
@@ -335,7 +336,7 @@ func _show_nim_setup() -> void:
     rule_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     rule_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     rule_note.add_theme_color_override("font_color", MUTED)
-    rule_note.add_theme_font_size_override("font_size", 13)
+    rule_note.add_theme_font_size_override("font_size", 18)
     body.add_child(rule_note)
 
     var play := _make_button("PLAY NIM", true)
@@ -363,7 +364,7 @@ func _show_count_setup() -> void:
     count_opponent_select.item_selected.connect(_on_count_opponent_changed)
     count_target_select = _add_option_row(body, "TARGET", ["21", "31", "Custom"], 0)
 
-    var custom_row := HBoxContainer.new()
+    var custom_row := VBoxContainer.new()
     custom_row.alignment = BoxContainer.ALIGNMENT_CENTER
     custom_row.add_theme_constant_override("separation", 14)
     body.add_child(custom_row)
@@ -371,37 +372,41 @@ func _show_count_setup() -> void:
     custom_label.text = "CUSTOM TARGET"
     custom_label.custom_minimum_size.x = 180
     custom_label.add_theme_color_override("font_color", MUTED)
-    custom_label.add_theme_font_size_override("font_size", 12)
+    custom_label.add_theme_font_size_override("font_size", 16)
     custom_row.add_child(custom_label)
     count_custom_target = SpinBox.new()
+    count_custom_target.get_line_edit().add_theme_color_override("font_color", INK)
+    count_custom_target.get_line_edit().add_theme_stylebox_override("normal", _style(PAPER_2, 8, 1, Color("#cadcf1")))
     count_custom_target.min_value = 5
     count_custom_target.max_value = 99
     count_custom_target.step = 1
     count_custom_target.value = 21
-    count_custom_target.custom_minimum_size = Vector2(220, 38)
+    count_custom_target.custom_minimum_size = Vector2(0, 46)
     custom_row.add_child(count_custom_target)
     var custom_hint := Label.new()
     custom_hint.text = "Used only when Target = Custom"
     custom_hint.add_theme_color_override("font_color", MUTED)
-    custom_hint.add_theme_font_size_override("font_size", 11)
+    custom_hint.add_theme_font_size_override("font_size", 15)
     custom_row.add_child(custom_hint)
+    custom_hint.hide()
 
-    var fixed_row := HBoxContainer.new()
+    var fixed_row := VBoxContainer.new()
     fixed_row.alignment = BoxContainer.ALIGNMENT_CENTER
     fixed_row.add_theme_constant_override("separation", 14)
     body.add_child(fixed_row)
+    fixed_row.hide()
     var fixed_label := Label.new()
     fixed_label.text = "DUCKS PER TURN"
     fixed_label.custom_minimum_size.x = 180
     fixed_label.add_theme_color_override("font_color", MUTED)
-    fixed_label.add_theme_font_size_override("font_size", 12)
+    fixed_label.add_theme_font_size_override("font_size", 16)
     fixed_row.add_child(fixed_label)
     var fixed_value := Label.new()
-    fixed_value.text = "+1   +2   or   +3   (fixed for every player)"
-    fixed_value.custom_minimum_size = Vector2(340, 38)
+    fixed_value.text = "+1, +2 or +3 ducks"
+    fixed_value.custom_minimum_size = Vector2(0, 50)
     fixed_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     fixed_value.add_theme_color_override("font_color", INK)
-    fixed_value.add_theme_font_size_override("font_size", 14)
+    fixed_value.add_theme_font_size_override("font_size", 18)
     fixed_row.add_child(fixed_value)
 
     count_first_select = _add_option_row(body, "FIRST TURN", ["You", "Computer"], 0)
@@ -411,7 +416,7 @@ func _show_count_setup() -> void:
     rule_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     rule_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     rule_note.add_theme_color_override("font_color", MUTED)
-    rule_note.add_theme_font_size_override("font_size", 13)
+    rule_note.add_theme_font_size_override("font_size", 18)
     body.add_child(rule_note)
 
     var play := _make_button("PLAY COUNTING DUCKS", true)
@@ -438,14 +443,14 @@ func _build_setup_shell(title_text: String, subtitle_text: String, back_callback
     _clear_screen()
     var outer := MarginContainer.new()
     outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    outer.add_theme_constant_override("margin_left", 190)
-    outer.add_theme_constant_override("margin_right", 190)
+    outer.add_theme_constant_override("margin_left", 24)
+    outer.add_theme_constant_override("margin_right", 24)
     outer.add_theme_constant_override("margin_top", 36)
     outer.add_theme_constant_override("margin_bottom", 36)
     screen_host.add_child(outer)
 
     var panel := PanelContainer.new()
-    panel.add_theme_stylebox_override("panel", _style(PAPER, 16, 2, Color("#c6b594")))
+    panel.add_theme_stylebox_override("panel", _style(PAPER, 16, 2, Color("#cadcf1")))
     outer.add_child(panel)
 
     var margin := MarginContainer.new()
@@ -469,6 +474,7 @@ func _build_setup_shell(title_text: String, subtitle_text: String, back_callback
 
     var title := Label.new()
     title.text = title_text
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_color_override("font_color", INK)
     title.add_theme_font_size_override("font_size", 32)
@@ -479,26 +485,32 @@ func _build_setup_shell(title_text: String, subtitle_text: String, back_callback
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     subtitle.add_theme_color_override("font_color", MUTED)
-    subtitle.add_theme_font_size_override("font_size", 14)
+    subtitle.add_theme_font_size_override("font_size", 18)
     body.add_child(subtitle)
     body.add_child(HSeparator.new())
     return body
 
 func _add_option_row(parent: VBoxContainer, label_text: String, items: Array, selected_index: int) -> OptionButton:
-    var row := HBoxContainer.new()
-    row.alignment = BoxContainer.ALIGNMENT_CENTER
-    row.add_theme_constant_override("separation", 14)
+    var row := VBoxContainer.new()
+    row.add_theme_constant_override("separation", 5)
     parent.add_child(row)
 
     var label := Label.new()
     label.text = label_text
     label.custom_minimum_size.x = 180
     label.add_theme_color_override("font_color", MUTED)
-    label.add_theme_font_size_override("font_size", 12)
+    label.add_theme_font_size_override("font_size", 16)
     row.add_child(label)
 
     var option := OptionButton.new()
-    option.custom_minimum_size = Vector2(340, 38)
+    option.add_theme_color_override("font_color", INK)
+    option.add_theme_color_override("font_hover_color", INK)
+    option.add_theme_color_override("font_pressed_color", INK)
+    option.add_theme_font_size_override("font_size", 20)
+    option.add_theme_stylebox_override("normal", _style(PAPER_2, 9, 1, Color("#cadcf1")))
+    option.add_theme_stylebox_override("hover", _style(PAPER_2, 9, 2, BLUE))
+    option.add_theme_stylebox_override("pressed", _style(PAPER_2, 9, 2, BLUE))
+    option.custom_minimum_size = Vector2(0, 50)
     for item in items:
         option.add_item(str(item))
     option.selected = selected_index
@@ -546,7 +558,7 @@ func _build_nim_game_screen() -> void:
 
     var board := PanelContainer.new()
     board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    board.add_theme_stylebox_override("panel", _style(PAPER, 12, 2, Color("#c6b594")))
+    board.add_theme_stylebox_override("panel", _style(PAPER, 12, 2, Color("#cadcf1")))
     main.add_child(board)
 
     var margin := MarginContainer.new()
@@ -561,64 +573,75 @@ func _build_nim_game_screen() -> void:
     board_v.add_theme_constant_override("separation", 2)
     margin.add_child(board_v)
 
-    var top := HBoxContainer.new()
+    var top := VBoxContainer.new()
     top.custom_minimum_size.y = 40
     board_v.add_child(top)
     var status_box := VBoxContainer.new()
     status_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(status_box)
     nim_status_label = Label.new()
+    nim_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     nim_status_label.add_theme_color_override("font_color", INK)
-    nim_status_label.add_theme_font_size_override("font_size", 18)
+    nim_status_label.add_theme_font_size_override("font_size", 23)
     status_box.add_child(nim_status_label)
     nim_substatus_label = Label.new()
+    nim_substatus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    nim_substatus_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     nim_substatus_label.add_theme_color_override("font_color", MUTED)
-    nim_substatus_label.add_theme_font_size_override("font_size", 10)
+    nim_substatus_label.add_theme_font_size_override("font_size", 15)
     status_box.add_child(nim_substatus_label)
 
-    var info := VBoxContainer.new()
+    var info := HBoxContainer.new()
+    info.alignment = BoxContainer.ALIGNMENT_CENTER
+    info.add_theme_constant_override("separation", 14)
     top.add_child(info)
     nim_remaining_label = Label.new()
     nim_remaining_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     nim_remaining_label.add_theme_color_override("font_color", MUTED)
-    nim_remaining_label.add_theme_font_size_override("font_size", 11)
+    nim_remaining_label.add_theme_font_size_override("font_size", 15)
     info.add_child(nim_remaining_label)
     nim_setup_label = Label.new()
     nim_setup_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     nim_setup_label.add_theme_color_override("font_color", INK)
-    nim_setup_label.add_theme_font_size_override("font_size", 11)
+    nim_setup_label.add_theme_font_size_override("font_size", 15)
     info.add_child(nim_setup_label)
 
     var rule := Label.new()
-    rule.text = "Remove one or more matches from ONE row only  -  Taking the LAST match WINS"
+    rule.text = "One row per turn. Taking the LAST match WINS"
+    rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     rule.add_theme_color_override("font_color", MUTED)
-    rule.add_theme_font_size_override("font_size", 10)
+    rule.add_theme_font_size_override("font_size", 15)
     board_v.add_child(rule)
     board_v.add_child(HSeparator.new())
 
     nim_rows_box = VBoxContainer.new()
     nim_rows_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    nim_rows_box.alignment = BoxContainer.ALIGNMENT_CENTER
+    nim_rows_box.add_theme_constant_override("separation", 14)
     board_v.add_child(nim_rows_box)
     board_v.add_child(HSeparator.new())
 
     nim_message_label = Label.new()
-    nim_message_label.custom_minimum_size.y = 24
+    nim_message_label.custom_minimum_size.y = 42
+    nim_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     nim_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     nim_message_label.add_theme_color_override("font_color", INK)
-    nim_message_label.add_theme_font_size_override("font_size", 11)
+    nim_message_label.add_theme_font_size_override("font_size", 15)
     board_v.add_child(nim_message_label)
 
     var actions := HBoxContainer.new()
     actions.alignment = BoxContainer.ALIGNMENT_CENTER
     actions.add_theme_constant_override("separation", 8)
     board_v.add_child(actions)
-    nim_undo_button = _make_button("UNDO PICKS", false)
-    nim_undo_button.custom_minimum_size = Vector2(120, 34)
+    nim_undo_button = _make_button("Undo", false)
+    nim_undo_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    nim_undo_button.custom_minimum_size = Vector2(120, 60)
     nim_undo_button.pressed.connect(_undo_nim_turn)
     actions.add_child(nim_undo_button)
-    nim_action_button = _make_button("END TURN", true)
-    nim_action_button.custom_minimum_size = Vector2(180, 36)
+    nim_action_button = _make_button("End turn", true)
+    nim_action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    nim_action_button.custom_minimum_size = Vector2(180, 60)
     nim_action_button.pressed.connect(_end_nim_turn)
     actions.add_child(nim_action_button)
 
@@ -650,20 +673,26 @@ func _render_nim_rows() -> void:
         return
     _clear_container(nim_rows_box)
     for row_index in range(piles.size()):
+        var card := PanelContainer.new()
+        card.custom_minimum_size.y = 126
+        var active := selected_row == row_index and phase == Phase.PLAYER
+        card.add_theme_stylebox_override("panel", _style(Color("#e0f0ff") if active else PAPER_2, 14, 2, BLUE if active else Color("#cadcf1")))
+        nim_rows_box.add_child(card)
         var row := HBoxContainer.new()
-        row.custom_minimum_size.y = 78
         row.alignment = BoxContainer.ALIGNMENT_CENTER
-        nim_rows_box.add_child(row)
+        row.add_theme_constant_override("separation", 4)
+        card.add_child(row)
 
         var row_label := Label.new()
-        row_label.text = "ROW %d" % (row_index + 1)
-        row_label.custom_minimum_size.x = 100
+        row_label.text = "R%d" % (row_index + 1)
+        row_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        row_label.custom_minimum_size.x = 42
         row_label.add_theme_color_override("font_color", MUTED)
-        row_label.add_theme_font_size_override("font_size", 13)
+        row_label.add_theme_font_size_override("font_size", 18)
         row.add_child(row_label)
 
         var holder := HBoxContainer.new()
-        holder.custom_minimum_size.x = 430
+        holder.custom_minimum_size.x = 310
         holder.alignment = BoxContainer.ALIGNMENT_CENTER
         holder.add_theme_constant_override("separation", 2)
         row.add_child(holder)
@@ -675,11 +704,11 @@ func _render_nim_rows() -> void:
             holder.add_child(match_button)
 
         var count := Label.new()
-        count.text = "%d left" % piles[row_index]
-        count.custom_minimum_size.x = 90
-        count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+        count.text = str(piles[row_index])
+        count.custom_minimum_size.x = 36
+        count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         count.add_theme_color_override("font_color", INK)
-        count.add_theme_font_size_override("font_size", 12)
+        count.add_theme_font_size_override("font_size", 16)
         row.add_child(count)
 
 func _on_nim_match_pressed(row_index: int) -> void:
@@ -767,7 +796,7 @@ func _update_nim_ui() -> void:
     var parts: Array[String] = []
     for pile in piles:
         parts.append(str(pile))
-    nim_setup_label.text = "Current: " + " - ".join(PackedStringArray(parts))
+    nim_setup_label.text = " / ".join(PackedStringArray(parts))
 
     if phase == Phase.WAITING:
         nim_status_label.text = "ROUND READY"
@@ -775,14 +804,14 @@ func _update_nim_ui() -> void:
         nim_message_label.text = "Board locked until the round starts."
     elif phase == Phase.COMPUTER:
         nim_status_label.text = "COMPUTER'S TURN"
-        nim_substatus_label.text = "Watch the computer remove matches one at a time."
+        nim_substatus_label.text = "The computer is choosing."
     elif phase == Phase.PLAYER:
-        nim_status_label.text = _actor_name(current_player).to_upper() + "'S TURN"
+        nim_status_label.text = "YOUR TURN" if versus_computer else _actor_name(current_player).to_upper() + "'S TURN"
         if removed_this_turn == 0:
-            nim_substatus_label.text = "Choose a row and remove one or more matches."
-            nim_message_label.text = "Click a match to remove it."
+            nim_substatus_label.text = "Tap matches in one row."
+            nim_message_label.text = "Remove at least one match."
         else:
-            nim_substatus_label.text = "Keep removing from row %d or end your turn." % (selected_row + 1)
+            nim_substatus_label.text = "Keep picking row %d or end turn." % (selected_row + 1)
             nim_message_label.text = "%d removed this turn." % removed_this_turn
 
     nim_action_button.disabled = phase != Phase.PLAYER or removed_this_turn == 0
@@ -813,7 +842,7 @@ func _build_count_game_screen() -> void:
 
     var board := PanelContainer.new()
     board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    board.add_theme_stylebox_override("panel", _style(PAPER, 12, 2, Color("#c6b594")))
+    board.add_theme_stylebox_override("panel", _style(PAPER, 12, 2, Color("#cadcf1")))
     main.add_child(board)
 
     var margin := MarginContainer.new()
@@ -828,7 +857,7 @@ func _build_count_game_screen() -> void:
     board_v.add_theme_constant_override("separation", 5)
     margin.add_child(board_v)
 
-    var top := HBoxContainer.new()
+    var top := VBoxContainer.new()
     top.custom_minimum_size.y = 44
     board_v.add_child(top)
     var status_box := VBoxContainer.new()
@@ -836,26 +865,27 @@ func _build_count_game_screen() -> void:
     top.add_child(status_box)
     count_status_label = Label.new()
     count_status_label.add_theme_color_override("font_color", INK)
-    count_status_label.add_theme_font_size_override("font_size", 18)
+    count_status_label.add_theme_font_size_override("font_size", 23)
     status_box.add_child(count_status_label)
     count_substatus_label = Label.new()
+    count_substatus_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     count_substatus_label.add_theme_color_override("font_color", MUTED)
-    count_substatus_label.add_theme_font_size_override("font_size", 10)
+    count_substatus_label.add_theme_font_size_override("font_size", 15)
     status_box.add_child(count_substatus_label)
     count_progress_label = Label.new()
     count_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     count_progress_label.add_theme_color_override("font_color", MUTED)
-    count_progress_label.add_theme_font_size_override("font_size", 13)
+    count_progress_label.add_theme_font_size_override("font_size", 18)
     top.add_child(count_progress_label)
 
-    var center := HBoxContainer.new()
+    var center := VBoxContainer.new()
     center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    center.add_theme_constant_override("separation", 16)
+    center.add_theme_constant_override("separation", 10)
     board_v.add_child(center)
 
     var controls_panel := PanelContainer.new()
-    controls_panel.custom_minimum_size = Vector2(300, 360)
-    controls_panel.add_theme_stylebox_override("panel", _style(PAPER_2, 12, 1, Color("#c6b594")))
+    controls_panel.custom_minimum_size = Vector2(0, 230)
+    controls_panel.add_theme_stylebox_override("panel", _style(PAPER_2, 12, 1, Color("#cadcf1")))
     center.add_child(controls_panel)
     var controls_margin := MarginContainer.new()
     controls_margin.add_theme_constant_override("margin_left", 18)
@@ -872,28 +902,28 @@ func _build_count_game_screen() -> void:
     target_label.text = "TARGET: %d DUCKS" % count_target
     target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     target_label.add_theme_color_override("font_color", MUTED)
-    target_label.add_theme_font_size_override("font_size", 14)
+    target_label.add_theme_font_size_override("font_size", 18)
     controls_box.add_child(target_label)
 
     count_total_label = Label.new()
     count_total_label.text = "0"
     count_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     count_total_label.add_theme_color_override("font_color", RED_DARK)
-    count_total_label.add_theme_font_size_override("font_size", 68)
+    count_total_label.add_theme_font_size_override("font_size", 44)
     controls_box.add_child(count_total_label)
 
     var ducks_word := Label.new()
     ducks_word.text = "DUCKS ON THE BOARD"
     ducks_word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     ducks_word.add_theme_color_override("font_color", MUTED)
-    ducks_word.add_theme_font_size_override("font_size", 11)
+    ducks_word.add_theme_font_size_override("font_size", 15)
     controls_box.add_child(ducks_word)
 
     var choose_hint := Label.new()
     choose_hint.text = "How many ducks will you add?"
     choose_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     choose_hint.add_theme_color_override("font_color", INK)
-    choose_hint.add_theme_font_size_override("font_size", 13)
+    choose_hint.add_theme_font_size_override("font_size", 18)
     controls_box.add_child(choose_hint)
 
     var choices := HBoxContainer.new()
@@ -902,8 +932,9 @@ func _build_count_game_screen() -> void:
     controls_box.add_child(choices)
     count_choice_buttons.clear()
     for amount in range(1, COUNT_CHOICES + 1):
-        var choice := _make_button("+%d DUCK%s" % [amount, "" if amount == 1 else "S"], true)
-        choice.custom_minimum_size = Vector2(82, 44)
+        var choice := _make_button("+%d" % amount, true)
+        choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        choice.custom_minimum_size = Vector2(82, 52)
         choice.pressed.connect(_on_count_choice.bind(amount))
         choices.add_child(choice)
         count_choice_buttons.append(choice)
@@ -913,26 +944,29 @@ func _build_count_game_screen() -> void:
     count_last_move_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     count_last_move_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     count_last_move_label.add_theme_color_override("font_color", MUTED)
-    count_last_move_label.add_theme_font_size_override("font_size", 12)
+    count_last_move_label.add_theme_font_size_override("font_size", 16)
     controls_box.add_child(count_last_move_label)
 
     var history_title := Label.new()
     history_title.text = "RECENT TURNS"
     history_title.add_theme_color_override("font_color", INK)
-    history_title.add_theme_font_size_override("font_size", 12)
+    history_title.add_theme_font_size_override("font_size", 16)
     controls_box.add_child(history_title)
+    history_title.hide()
     count_history_label = Label.new()
     count_history_label.text = "-"
     count_history_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     count_history_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     count_history_label.add_theme_color_override("font_color", MUTED)
-    count_history_label.add_theme_font_size_override("font_size", 11)
+    count_history_label.add_theme_font_size_override("font_size", 15)
     controls_box.add_child(count_history_label)
+    count_history_label.hide()
 
     var flock_panel := PanelContainer.new()
     flock_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    flock_panel.custom_minimum_size = Vector2(700, 360)
-    flock_panel.add_theme_stylebox_override("panel", _style(Color("#fffaf0"), 12, 1, Color("#c6b594")))
+    flock_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    flock_panel.custom_minimum_size = Vector2(0, 180)
+    flock_panel.add_theme_stylebox_override("panel", _style(Color("#fff9e8"), 12, 1, Color("#cadcf1")))
     center.add_child(flock_panel)
     var flock_margin := MarginContainer.new()
     flock_margin.add_theme_constant_override("margin_left", 16)
@@ -944,33 +978,39 @@ func _build_count_game_screen() -> void:
     flock_box.add_theme_constant_override("separation", 5)
     flock_margin.add_child(flock_box)
 
-    var flock_header := HBoxContainer.new()
+    var flock_header := VBoxContainer.new()
     flock_box.add_child(flock_header)
     var flock_title := Label.new()
     flock_title.text = "THE GROWING FLOCK"
     flock_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     flock_title.add_theme_color_override("font_color", INK)
-    flock_title.add_theme_font_size_override("font_size", 15)
+    flock_title.add_theme_font_size_override("font_size", 19)
     flock_header.add_child(flock_title)
     var legend := Label.new()
-    legend.text = "Red neck = P1/You   |   Blue neck = P2/Computer"
+    legend.text = "Red: P1 / You     Blue: P2 / Computer"
+    legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     legend.add_theme_color_override("font_color", MUTED)
-    legend.add_theme_font_size_override("font_size", 10)
+    legend.add_theme_font_size_override("font_size", 15)
     flock_header.add_child(legend)
 
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    flock_box.add_child(scroll)
     duck_grid = GridContainer.new()
-    duck_grid.columns = 10
+    duck_grid.columns = 7
     duck_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     duck_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
     duck_grid.add_theme_constant_override("h_separation", 8)
     duck_grid.add_theme_constant_override("v_separation", 2)
-    flock_box.add_child(duck_grid)
+    scroll.add_child(duck_grid)
 
     count_message_label = Label.new()
-    count_message_label.custom_minimum_size.y = 26
+    count_message_label.custom_minimum_size.y = 42
+    count_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     count_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     count_message_label.add_theme_color_override("font_color", INK)
-    count_message_label.add_theme_font_size_override("font_size", 12)
+    count_message_label.add_theme_font_size_override("font_size", 16)
     board_v.add_child(count_message_label)
 
     _render_ducks()
@@ -1081,11 +1121,11 @@ func _update_count_ui() -> void:
         count_message_label.text = "The flock is waiting."
     elif phase == Phase.COMPUTER:
         count_status_label.text = "COMPUTER'S TURN"
-        count_substatus_label.text = "The computer must choose +1, +2, or +3 ducks."
+        count_substatus_label.text = "The computer is choosing."
         count_message_label.text = "Watch the new ducks appear."
     elif phase == Phase.PLAYER:
-        count_status_label.text = _actor_name(current_player).to_upper() + "'S TURN"
-        count_substatus_label.text = "Choose exactly +1, +2, or +3 ducks."
+        count_status_label.text = "YOUR TURN" if versus_computer else _actor_name(current_player).to_upper() + "'S TURN"
+        count_substatus_label.text = "Choose +1, +2, or +3."
         count_message_label.text = "Duck %d wins the round." % count_target
 
     if count_turns.is_empty():
@@ -1119,18 +1159,18 @@ func _update_count_ui() -> void:
 func _build_game_shell(title_text: String, subtitle_text: String, setup_callback: Callable) -> VBoxContainer:
     var outer := MarginContainer.new()
     outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    outer.add_theme_constant_override("margin_left", 12)
-    outer.add_theme_constant_override("margin_right", 12)
-    outer.add_theme_constant_override("margin_top", 8)
-    outer.add_theme_constant_override("margin_bottom", 8)
+    outer.add_theme_constant_override("margin_left", 20)
+    outer.add_theme_constant_override("margin_right", 20)
+    outer.add_theme_constant_override("margin_top", 20)
+    outer.add_theme_constant_override("margin_bottom", 20)
     screen_host.add_child(outer)
 
     var main := VBoxContainer.new()
     main.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    main.add_theme_constant_override("separation", 5)
+    main.add_theme_constant_override("separation", 12)
     outer.add_child(main)
 
-    var header := HBoxContainer.new()
+    var header := VBoxContainer.new()
     header.custom_minimum_size.y = 48
     main.add_child(header)
     var title_box := VBoxContainer.new()
@@ -1138,23 +1178,30 @@ func _build_game_shell(title_text: String, subtitle_text: String, setup_callback
     header.add_child(title_box)
     var title := Label.new()
     title.text = title_text
-    title.add_theme_color_override("font_color", PAPER)
-    title.add_theme_font_size_override("font_size", 25)
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    title.add_theme_color_override("font_color", INK)
+    title.add_theme_font_size_override("font_size", 32)
     title_box.add_child(title)
     var subtitle := Label.new()
     subtitle.text = subtitle_text
-    subtitle.add_theme_color_override("font_color", Color("#cfbea9"))
-    subtitle.add_theme_font_size_override("font_size", 11)
+    subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    subtitle.add_theme_color_override("font_color", Color("#526780"))
+    subtitle.add_theme_font_size_override("font_size", 15)
     title_box.add_child(subtitle)
 
-    var setup_button := _make_button("GAME SETUP", false)
-    setup_button.custom_minimum_size = Vector2(120, 34)
+    var nav := HBoxContainer.new()
+    nav.add_theme_constant_override("separation", 8)
+    header.add_child(nav)
+    var setup_button := _make_button("Setup", false)
+    setup_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    setup_button.custom_minimum_size = Vector2(120, 48)
     setup_button.pressed.connect(setup_callback)
-    header.add_child(setup_button)
-    var main_menu := _make_button("MAIN MENU", false)
-    main_menu.custom_minimum_size = Vector2(115, 34)
+    nav.add_child(setup_button)
+    var main_menu := _make_button("Menu", false)
+    main_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    main_menu.custom_minimum_size = Vector2(115, 48)
     main_menu.pressed.connect(_show_main_menu)
-    header.add_child(main_menu)
+    nav.add_child(main_menu)
     return main
 
 func _show_ready_popup(title_text: String, body_text: String, start_callback: Callable) -> void:
@@ -1166,7 +1213,7 @@ func _show_ready_popup(title_text: String, body_text: String, start_callback: Ca
     screen_host.add_child(ready_overlay)
 
     var dim := ColorRect.new()
-    dim.color = Color(0.05, 0.035, 0.025, 0.75)
+    dim.color = Color(0.10, 0.20, 0.35, 0.38)
     dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     dim.mouse_filter = Control.MOUSE_FILTER_STOP
     ready_overlay.add_child(dim)
@@ -1177,8 +1224,8 @@ func _show_ready_popup(title_text: String, body_text: String, start_callback: Ca
     ready_overlay.add_child(center)
 
     var panel := PanelContainer.new()
-    panel.custom_minimum_size = Vector2(590, 280)
-    panel.add_theme_stylebox_override("panel", _style(PAPER, 18, 3, Color("#c6b594")))
+    panel.custom_minimum_size = Vector2(460, 280)
+    panel.add_theme_stylebox_override("panel", _style(PAPER, 18, 3, Color("#cadcf1")))
     center.add_child(panel)
     var margin := MarginContainer.new()
     margin.add_theme_constant_override("margin_left", 36)
@@ -1193,6 +1240,7 @@ func _show_ready_popup(title_text: String, body_text: String, start_callback: Ca
 
     var title := Label.new()
     title.text = title_text
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_color_override("font_color", INK)
     title.add_theme_font_size_override("font_size", 32)
@@ -1202,7 +1250,7 @@ func _show_ready_popup(title_text: String, body_text: String, start_callback: Ca
     body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     body.add_theme_color_override("font_color", MUTED)
-    body.add_theme_font_size_override("font_size", 15)
+    body.add_theme_font_size_override("font_size", 19)
     box.add_child(body)
     var start_button := _make_button("START ROUND", true)
     start_button.custom_minimum_size = Vector2(250, 50)
@@ -1237,7 +1285,7 @@ func _show_result_overlay(winner: int, explanation: String) -> void:
     screen_host.add_child(result_overlay)
 
     var dim := ColorRect.new()
-    dim.color = Color(0.05, 0.035, 0.025, 0.76)
+    dim.color = Color(0.10, 0.20, 0.35, 0.38)
     dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     dim.mouse_filter = Control.MOUSE_FILTER_STOP
     result_overlay.add_child(dim)
@@ -1247,10 +1295,10 @@ func _show_result_overlay(winner: int, explanation: String) -> void:
     result_overlay.add_child(center)
 
     var panel := PanelContainer.new()
-    panel.custom_minimum_size = Vector2(620, 300)
+    panel.custom_minimum_size = Vector2(460, 300)
     center.add_child(panel)
     var human_win := not versus_computer or winner == 1
-    panel.add_theme_stylebox_override("panel", _style(Color("#241813"), 18, 3, Color("#6f9f78") if human_win else Color("#a84b43")))
+    panel.add_theme_stylebox_override("panel", _style(Color("#eaf4ff"), 18, 3, Color("#81cbb3") if human_win else Color("#f1a8af")))
     var margin := MarginContainer.new()
     margin.add_theme_constant_override("margin_left", 34)
     margin.add_theme_constant_override("margin_right", 34)
@@ -1269,30 +1317,29 @@ func _show_result_overlay(winner: int, explanation: String) -> void:
         title.text = "PLAYER %d WINS!" % winner
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_color_override("font_color", GREEN_LIGHT if human_win else LOSE_RED)
-    title.add_theme_font_size_override("font_size", 52)
+    title.add_theme_font_size_override("font_size", 34)
     box.add_child(title)
 
     var subtitle := Label.new()
     subtitle.text = explanation
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.add_theme_color_override("font_color", PAPER)
+    subtitle.add_theme_color_override("font_color", INK)
     subtitle.add_theme_font_size_override("font_size", 17)
     box.add_child(subtitle)
 
-    var actions := HBoxContainer.new()
-    actions.alignment = BoxContainer.ALIGNMENT_CENTER
+    var actions := VBoxContainer.new()
     actions.add_theme_constant_override("separation", 8)
     box.add_child(actions)
     var again := _make_button("PLAY AGAIN", true)
-    again.custom_minimum_size = Vector2(150, 42)
+    again.custom_minimum_size = Vector2(150, 52)
     again.pressed.connect(_play_again)
     actions.add_child(again)
     var setup := _make_button("GAME SETUP", false)
-    setup.custom_minimum_size = Vector2(145, 42)
+    setup.custom_minimum_size = Vector2(145, 48)
     setup.pressed.connect(_return_to_current_setup)
     actions.add_child(setup)
     var menu := _make_button("MAIN MENU", false)
-    menu.custom_minimum_size = Vector2(140, 42)
+    menu.custom_minimum_size = Vector2(140, 48)
     menu.pressed.connect(_show_main_menu)
     actions.add_child(menu)
 
@@ -1356,19 +1403,19 @@ func _make_button(text_value: String, primary: bool) -> Button:
     button.text = text_value
     button.focus_mode = Control.FOCUS_NONE
     button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-    button.add_theme_font_size_override("font_size", 13)
+    button.add_theme_font_size_override("font_size", 18)
     button.add_theme_color_override("font_color", PAPER if primary else INK)
     button.add_theme_color_override("font_hover_color", PAPER if primary else INK)
     button.add_theme_color_override("font_pressed_color", PAPER if primary else INK)
-    button.add_theme_color_override("font_disabled_color", Color("#998f82"))
+    button.add_theme_color_override("font_disabled_color", Color("#677b92"))
     if primary:
         button.add_theme_stylebox_override("normal", _style(RED, 9, 1, RED_DARK))
-        button.add_theme_stylebox_override("hover", _style(Color("#a63b33"), 9, 1, RED_DARK))
+        button.add_theme_stylebox_override("hover", _style(Color("#3275df"), 9, 1, RED_DARK))
         button.add_theme_stylebox_override("pressed", _style(RED_DARK, 9, 1, RED_DARK))
-        button.add_theme_stylebox_override("disabled", _style(Color("#aa938d"), 9, 1, Color("#8f817d")))
+        button.add_theme_stylebox_override("disabled", _style(Color("#d8e5f5"), 9, 1, Color("#cad9eb")))
     else:
-        button.add_theme_stylebox_override("normal", _style(PAPER_2, 9, 1, Color("#b9a88a")))
-        button.add_theme_stylebox_override("hover", _style(Color("#f7edda"), 9, 1, Color("#9f8b69")))
-        button.add_theme_stylebox_override("pressed", _style(Color("#d9cbb0"), 9, 1, Color("#9f8b69")))
-        button.add_theme_stylebox_override("disabled", _style(Color("#d4c8b4"), 9, 1, Color("#b9aa92")))
+        button.add_theme_stylebox_override("normal", _style(PAPER_2, 9, 1, Color("#cadcf1")))
+        button.add_theme_stylebox_override("hover", _style(Color("#f3f8ff"), 9, 1, Color("#a7c2e7")))
+        button.add_theme_stylebox_override("pressed", _style(Color("#d5e5ff"), 9, 1, Color("#a7c2e7")))
+        button.add_theme_stylebox_override("disabled", _style(Color("#edf2f8"), 9, 1, Color("#d8e1ed")))
     return button
