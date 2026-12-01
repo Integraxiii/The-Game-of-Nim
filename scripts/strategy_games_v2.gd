@@ -1298,7 +1298,7 @@ func _show_result_overlay(winner: int, explanation: String) -> void:
     panel.custom_minimum_size = Vector2(460, 300)
     center.add_child(panel)
     var human_win := not versus_computer or winner == 1
-    panel.add_theme_stylebox_override("panel", _style(Color("#eaf4ff"), 18, 3, Color("#81cbb3") if human_win else Color("#f1a8af")))
+    panel.add_theme_stylebox_override("panel", _style(Color("#f0fdf4") if human_win else Color("#fff1f2"), 18, 4, Color("#22c55e") if human_win else Color("#ef4444")))
     var margin := MarginContainer.new()
     margin.add_theme_constant_override("margin_left", 34)
     margin.add_theme_constant_override("margin_right", 34)
@@ -1312,16 +1312,21 @@ func _show_result_overlay(winner: int, explanation: String) -> void:
 
     var title := Label.new()
     if versus_computer:
-        title.text = "YOU WIN!" if winner == 1 else "COMPUTER WINS"
+        title.text = "YOU WIN" if winner == 1 else "YOU LOSE"
     else:
         title.text = "PLAYER %d WINS!" % winner
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_color_override("font_color", GREEN_LIGHT if human_win else LOSE_RED)
-    title.add_theme_font_size_override("font_size", 34)
+    title.add_theme_color_override("font_color", Color("#15803d") if human_win else Color("#dc2626"))
+    title.add_theme_font_size_override("font_size", 62 if versus_computer else 34)
+    var bold_font := FontVariation.new()
+    bold_font.base_font = title.get_theme_font("font")
+    bold_font.variation_embolden = 0.65
+    title.add_theme_font_override("font", bold_font)
     box.add_child(title)
 
     var subtitle := Label.new()
     subtitle.text = explanation
+    subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.add_theme_color_override("font_color", INK)
     subtitle.add_theme_font_size_override("font_size", 17)
